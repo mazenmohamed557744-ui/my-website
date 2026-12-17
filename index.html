@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أذكاري - السبحة والأذكار اليومية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0f1715;
+      --bg-card: #16221f;
+      --bg-sidebar: #111b18;
+      --accent: #2bb673;
+      --accent-hover: #239b61;
+      --gold: #d4af37;
+      --text-main: #f3f7f5;
+      --text-muted: #9eb3aa;
+      --border: #243832;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* القائمة الجانبية */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      border-left: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.3s ease;
+      z-index: 100;
+    }
+
+    .brand {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(43, 182, 115, 0.1);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* زرار فتح القائمة في الموبايل */
+    .mobile-header {
+      display: none;
+      width: 100%;
+      background: var(--bg-sidebar);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 90;
+    }
+
+    .menu-toggle {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 95;
+    }
+
+    /* المحتوى الرئيسي */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .counter-badge {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* كارت الذكر */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .card:active {
+      transform: scale(0.99);
+    }
+
+    .zekr-text {
+      font-size: 1.45rem;
+      line-height: 2;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 16px;
+    }
+
+    .zekr-repeat {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 4px 16px;
+      border-radius: 99px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    /* الأزرار تحت الذكر */
+    .actions {
+      display: flex;
+      gap: 14px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    /* شاشة السبحة الإلكترونية */
+    .sebha-view {
+      display: none;
+      text-align: center;
+    }
+
+    .sebha-zekr-title {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      border-radius: 16px;
+      font-size: 1.25rem;
+      line-height: 1.8;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .sebha-target {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    .sebha-circle {
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at top, #1f332d, #111b18);
+      border: 4px solid var(--accent);
+      box-shadow: 0 0 30px rgba(43, 182, 115, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .sebha-circle:active {
+      transform: scale(0.94);
+      box-shadow: 0 0 40px rgba(43, 182, 115, 0.45);
+    }
+
+    .sebha-count {
+      font-size: 4rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .sebha-hint {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .sebha-done {
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 14px;
+      min-height: 24px;
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-reset:hover {
+      color: #fff;
+      border-color: var(--text-muted);
+    }
+
+    /* التجاوب مع الموبايل */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+        padding-top: 62px;
+      }
+
+      .mobile-header {
+        display: flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        transform: translateX(100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .overlay.show {
+        display: block;
+      }
+
+      .zekr-text {
+        font-size: 1.25rem;
+      }
+
+      .card {
+        padding: 26px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- هيدر الموبايل -->
+  <div class="mobile-header">
+    <span style="color: var(--gold); font-weight: 800; font-size: 1.2rem;">أذكاري</span>
+    <button class="menu-toggle" onclick="toggleMenu()">☰ القوائم</button>
+  </div>
+
+  <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+  <!-- القائمة الجانبية -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">أذكاري</div>
+    <button class="nav-btn active" onclick="selectCategory('sabah', this)">أذكار الصباح</button>
+    <button class="nav-btn" onclick="selectCategory('masa', this)">أذكار المساء</button>
+    <button class="nav-btn" onclick="selectCategory('salah', this)">أذكار بعد الصلاة</button>
+    <button class="nav-btn" onclick="selectCategory('yawm', this)">أذكار اليوم</button>
+  </aside>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- شاشة الأذكار -->
+      <div id="azkarView">
+        <div class="section-header">
+          <div class="section-title" id="sectionTitle">أذكار الصباح</div>
+          <div class="counter-badge" id="progressBadge">1 / 1</div>
+        </div>
+
+        <div class="card" onclick="nextZekr()">
+          <div class="zekr-text" id="zekrText"></div>
+          <div class="zekr-repeat" id="zekrRepeat" style="display: none;"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" onclick="nextZekr()">اللي بعده ⬅</button>
+          <button class="btn btn-secondary" onclick="openSebha()">انتقل إلى السبحة 📿</button>
+        </div>
+      </div>
+
+      <!-- شاشة السبحة الإلكترونية -->
+      <div class="sebha-view" id="sebhaView">
+        <div class="sebha-zekr-title" id="sebhaZekrTitle"></div>
+        <div class="sebha-target" id="sebhaTarget"></div>
+
+        <div class="sebha-circle" onclick="incrementSebha()">
+          <div class="sebha-count" id="sebhaCount">0</div>
+          <div class="sebha-hint">اضغط للتسبيح</div>
+        </div>
+
+        <div class="sebha-done" id="sebhaDone"></div>
+
+        <div class="actions">
+          <button class="btn btn-primary" onclick="backToAzkar()">رجوع إلى الأذكار</button>
+          <button class="btn btn-reset" onclick="resetSebha()">تصفير العداد</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const azkarData = {
+      sabah: {
+        title: "أذكار الصباح",
+        items: [
+          { text: "اللهم بك اصبحنا وبك امسينا وبك نحيا وبك نموت واليك النشور", count: 1 },
+          { text: "اللهم عالم الغيب والشهاده فاطر السماوات والارض رب كل شيء ومليكه اشهد ان لا اله الا انت اعوذ بك من شر نفسي ومن شر الشيطان وشركه وان اقترف على نفسي سوءا او اجره الى مسلم", count: 1 },
+          { text: "يا حي يا قيوم برحمتك استغيث اصلح لي شأني كله ولا تكلني الى نفسي طرفه عين", count: 1 },
+          { text: "بسم الله الذي لا يضر مع اسمه شيء في الارض ولا في السماء وهو السميع العليم", count: 3, label: "3 مرات" },
+          { text: "لا اله الا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير", count: 100, label: "100 مرة" },
+          { text: "اصبحنا على فطره الاسلام وعلى كلمه الاخلاص وعلى دين نبينا محمد صلى الله عليه وسلم وعلى ملة ابينا ابراهيم حنيفا مسلما وما كان من المشركين", count: 1 },
+          { text: "المعوذات", count: 3, label: "3 مرات" },
+          { text: "سبحان الله وبحمده", count: 100, label: "100 مرة" },
+          { text: "اصبحت اثني عليك حمدا واشهد ان لا اله الا الله", count: 1 },
+          { text: "اللهم اني اسالك العفو والعافيه في الدنيا والاخره اللهم اسالك العفو والعافيه في ديني ودنياي واهلي ومالي اللهم استر عوراتي وآمن روعاتي اللهم احفظني بين يدي ومن خلفي وعن يميني وعن شمالي ومن فوقى واعوذ بعظمتك ان اُغتال من تحتي", count: 1 },
+          { text: "اصبحنا واصبح الملك لله والحمد لله لا اله الا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير رب اسالك خير ما في هذا اليوم وخير ما بعده واعوذ بك من شر ما في هذا اليوم وشر ما بعده ربي اعوذ بك من الكسل وسوء الكبر رب اعوذ بك من عذاب النار وعذاب في القبر", count: 1 },
+          { text: "اللهم انت ربي لا اله الا انت خلقتني وانا عبدك وانا على عهدك ووعدك ما استطعت اعوذ بك من شر ما صنعت ابوء لك بنعمتك علي وابوء بذنبى فاغفر لى فانه لا يغفر الذنوب الا انت", count: 1 }
+        ]
+      },
+      masa: {
+        title: "أذكار المساء",
+        items: [
+          { text: "اللهم بك امسينا وبك اصبحنا وبك نحيا وبك نموت واليك النشور", count: 1 },
+          { text: "امسينا على فطره الاسلام وعلى كلمه الاخلاص وعلى دين نبينا محمد صلى الله عليه وسلم وعلى ملة ابينا ابراهيم حنيفا مسلما وما كان من المشركين", count: 1 },
+          { text: "امسيت اثني عليك حمدا واشهد ان لا اله الا الله", count: 1 },
+          { text: "امسينا وامسى الملك لله والحمد لله لا اله الا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير رب اسالك خير ما في هذا اليوم وخير ما بعده واعوذ بك من شر ما في هذا اليوم وشر ما بعده ربي اعوذ بك من الكسل وسوء الكبر رب اعوذ بك من عذاب النار وعذاب في القبر", count: 1 },
+          { text: "اعوذ بكلمات الله التامات من شر ما خلق", count: 1 }
+        ]
+      },
+      salah: {
+        title: "أذكار بعد الصلاة",
+        items: [
+          { text: "اللهم اني ظلمت نفسي ظلما كثيرا كبيرا وانه لا يغفر الذنوب الا انت فاغفر لي مغفره من عندك وارحمني انك انت الغفور الرحيم", count: 1 },
+          { text: "استغفر الله", count: 3, label: "3 مرات" },
+          { text: "اللهم انت السلام ومنك السلام تباركت يا ذا الجلال والاكرام", count: 1 },
+          { text: "لا اله الا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير لا حول ولا قوه الا بالله لا اله الا الله ولا نعبد الا اياه له النعمه وله الفضل وله الثناء الحسن لا اله الا الله مخلصين له الدين ولو كره الكافرون", count: 1 },
+          { text: "اللهم لا مانع لما اعطيت ولا معطي لما منعت ولا ينفع ذا الجد منك الجد", count: 1 },
+          { text: "سبحان الله", count: 33, label: "33 مرة" },
+          { text: "الحمد لله", count: 33, label: "33 مرة" },
+          { text: "الله أكبر", count: 33, label: "33 مرة" },
+          { text: "وتمام المائة: لا اله الا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير", count: 1 },
+          { text: "لا اله الا الله وحده لا شريك له له الملك وله الحمد يحيي ويميت وهو على كل شيء قدير", count: 10, label: "10 مرات" },
+          { text: "ايه الكرسي", count: 1 },
+          { text: "سوره الاخلاص", count: 3, label: "3 مرات" },
+          { text: "سوره الفلق", count: 3, label: "3 مرات" },
+          { text: "سوره الناس", count: 3, label: "3 مرات" },
+          { text: "اللهم اني اسالك علما نافعا ورزقا طيبا وعملا متقبلا", count: 1 },
+          { text: "اللهم اعني على ذكرك وشكرك وحسن عبادتك", count: 1 },
+          { text: "استغفر الله الذي لا اله الا هو الحي القيوم واتوب اليه", count: 1 }
+        ]
+      },
+      yawm: {
+        title: "أذكار اليوم",
+        items: [
+          { text: "سبحان الله وبحمده", count: 0 },
+          { text: "سبحان الله العظيم", count: 0 },
+          { text: "لا اله الا الله", count: 0 },
+          { text: "لا حول ولا قوه الا بالله", count: 0 },
+          { text: "اشهد ان لا اله الا الله وحده لا شريك له وان محمدا عبده ورسوله وان عيسى عبد الله وابن امته وكلمته القاها الى مريم وروح منه وان الجنه حق وان النار حق", count: 1 },
+          { text: "استغفر الله الذي لا اله الا هو الحي القيوم واتوب اليه", count: 0 },
+          { text: "اللهم اغفر لي ذنبي كله دقه وجله اوله واخره سره وعلانيته ما علمت منه وما لم اعلم", count: 1 },
+          { text: "اللهم اني ظلمت نفسي ظلما كثيرا ولا يغفر الذنوب الا انت فاغفر لي مغفره من عندك وارحمني انك انت الغفور الرحيم", count: 1 },
+          { text: "اللهم انت ربي لا اله الا انت خلقتني وانا عبدك وانا على عهدك ووعدك ما استطعت اعوذ بك من شر ما صنعت ابوء لك بنعمتك علي وابوء بذنبى فاغفر لى فانه لا يغفر الذنوب الا انت", count: 1 }
+        ]
+      }
+    };
+
+    let currentCategory = 'sabah';
+    let currentIndex = 0;
+    let sebhaCounter = 0;
+    let currentTarget = 0;
+
+    function toggleMenu() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('show');
+    }
+
+    function selectCategory(cat, btnElement) {
+      currentCategory = cat;
+      currentIndex = 0;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+
+      // إغلاق القائمة في الموبايل بعد الاختيار
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('show');
+
+      backToAzkar();
+      renderZekr();
+    }
+
+    function renderZekr() {
+      const cat = azkarData[currentCategory];
+      const item = cat.items[currentIndex];
+
+      document.getElementById('sectionTitle').textContent = cat.title;
+      document.getElementById('progressBadge').textContent = `${currentIndex + 1} / ${cat.items.length}`;
+      document.getElementById('zekrText').textContent = item.text;
+
+      const repeatEl = document.getElementById('zekrRepeat');
+      if (item.label) {
+        repeatEl.textContent = item.label;
+        repeatEl.style.display = 'inline-block';
+      } else {
+        repeatEl.style.display = 'none';
+      }
+    }
+
+    function nextZekr() {
+      const items = azkarData[currentCategory].items;
+      currentIndex = (currentIndex + 1) % items.length;
+      renderZekr();
+    }
+
+    function openSebha() {
+      const item = azkarData[currentCategory].items[currentIndex];
+      sebhaCounter = 0;
+      currentTarget = item.count || 0;
+
+      document.getElementById('sebhaZekrTitle').textContent = item.text;
+      document.getElementById('sebhaCount').textContent = '0';
+      document.getElementById('sebhaDone').textContent = '';
+
+      if (currentTarget > 1) {
+        document.getElementById('sebhaTarget').textContent = `العدد المطلوب: ${currentTarget}`;
+      } else {
+        document.getElementById('sebhaTarget').textContent = 'تسبيح مفتوح';
+      }
+
+      document.getElementById('azkarView').style.display = 'none';
+      document.getElementById('sebhaView').style.display = 'block';
+    }
+
+    function incrementSebha() {
+      sebhaCounter++;
+      document.getElementById('sebhaCount').textContent = sebhaCounter;
+
+      // اهتزاز خفيف على الموبايل لو مدعوم
+      if (navigator.vibrate) {
+        navigator.vibrate(25);
+      }
+
+      if (currentTarget > 1 && sebhaCounter === currentTarget) {
+        document.getElementById('sebhaDone').textContent = 'تقبل الله! أتممت العدد المطلوب ✔';
+        if (navigator.vibrate) {
+          navigator.vibrate([80, 40, 80]);
+        }
+      }
+    }
+
+    function resetSebha() {
+      sebhaCounter = 0;
+      document.getElementById('sebhaCount').textContent = '0';
+      document.getElementById('sebhaDone').textContent = '';
+    }
+
+    function backToAzkar() {
+      document.getElementById('sebhaView').style.display = 'none';
+      document.getElementById('azkarView').style.display = 'block';
+    }
+
+    // التشغيل المبدئي
+    renderZekr();
+  </script>
+</body>
+</html>
